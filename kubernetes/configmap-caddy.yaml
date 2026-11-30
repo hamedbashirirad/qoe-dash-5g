@@ -1,0 +1,16 @@
+# Caddy server configuration, mounted into the Caddy container as
+# /etc/caddy/Caddyfile. Changing it does not require rebuilding any image.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: caddy-config
+  namespace: dash-experiment
+  labels:
+    app: caddy
+data:
+  Caddyfile: |
+    :8080 {
+        root * /srv/video
+        file_server
+        header Access-Control-Allow-Origin *
+    }

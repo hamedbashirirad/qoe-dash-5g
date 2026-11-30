@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Experiment data (third-party, large): see data/README.md
+data/video/
+data/*.csv
+data/5Gdataset*/
+*.m4v
+*.mp4
+*.mpd
+
+# Generated results (keep the folder)
+results/*
+!results/.gitkeep
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+~$*

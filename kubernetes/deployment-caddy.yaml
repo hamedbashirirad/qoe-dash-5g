@@ -1,0 +1,56 @@
+# Keeps one Caddy pod running and recreates it if it crashes.
+# Video files come from the host (hostPath); the Caddyfile from a ConfigMap.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: caddy-dep
+  namespace: dash-experiment
+  labels:
+    app: caddy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: caddy
+  template:
+    metadata:
+      labels:
+        app: caddy
+    spec:
+      containers:
+        - name: caddy
+          image: caddy:2.6-alpine
+          ports:
+            - containerPort: 8080
+          volumeMounts:
+            - name: video-files
+              mountPath: /srv/video
+              readOnly: true
+            - name: caddy-config
+              mountPath: /etc/caddy
+          readinessProbe:
+            httpGet:
+              path: /bbb_30fps/godash_bbb.mpd
+              port: 8080
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "300m"
+      volumes:
+        - name: video-files
+          hostPath:
+            # CHANGE ME: folder on the node that contains bbb_30fps/
+            # (k0s pods run on the host, so this is a real host path)
+            path: /home/ubuntu/dash-server/video
+            type: Directory
+        - name: caddy-config
+          configMap:
+            name: caddy-config
+            items:
+              - key: Caddyfile
+                path: Caddyfile

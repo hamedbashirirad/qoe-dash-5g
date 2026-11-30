@@ -1,0 +1,16 @@
+# Stable DNS name for Caddy inside the cluster:
+#   caddy-service.dash-experiment.svc.cluster.local:8080
+apiVersion: v1
+kind: Service
+metadata:
+  name: caddy-service
+  namespace: dash-experiment
+  labels:
+    app: caddy
+spec:
+  type: ClusterIP
+  selector:
+    app: caddy
+  ports:
+    - port: 8080
+      targetPort: 8080

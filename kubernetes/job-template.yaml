@@ -1,0 +1,62 @@
+# Runs the DASH client once for one ABS algorithm, then exits.
+# ALGO is substituted by run.sh (bba | logistic), so both algorithms
+# can run as separate Jobs at the same time.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ALGO-job
+  namespace: dash-experiment
+  labels:
+    app: dash-client
+    algorithm: ALGO
+spec:
+  ttlSecondsAfterFinished: 600   # keep the pod 10 min so logs can be read
+  backoffLimit: 1
+  template:
+    metadata:
+      labels:
+        app: dash-client
+        algorithm: ALGO
+    spec:
+      restartPolicy: Never
+      # wait until Caddy serves the manifest before streaming starts
+      initContainers:
+        - name: wait-for-caddy
+          image: busybox:1.35
+          command:
+            - sh
+            - -c
+            - >
+              until wget -q -O /dev/null http://caddy-service:8080/bbb_30fps/godash_bbb.mpd;
+              do echo "Caddy not ready, waiting..."; sleep 2; done;
+              echo "Caddy is ready, starting experiment."
+      containers:
+        - name: dash-client
+          # Plain Python image; the client script is injected via ConfigMap.
+          # Alternative: build kubernetes/Dockerfile and use that image.
+          image: python:3.11-slim
+          command: ["sh", "-c"]
+          args:
+            - |
+              pip install --quiet --no-cache-dir requests
+              python3 /scripts/dash_client.py ALGO /tmp/ALGO.csv --print-csv
+          env:
+            - name: DASH_SERVER
+              value: "caddy-service"
+            - name: DASH_PORT
+              value: "8080"
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "200m"
+      volumes:
+        - name: scripts
+          configMap:
+            name: dash-scripts
+            defaultMode: 0755

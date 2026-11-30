@@ -1,0 +1,15 @@
+# Debug pod with curl, wget, nslookup, dig, tcpdump, ping.
+#   kubectl exec -it nettools -n dash-experiment -- sh
+#   nslookup caddy-service
+#   curl -I http://caddy-service:8080/bbb_30fps/godash_bbb.mpd
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nettools
+  namespace: dash-experiment
+spec:
+  containers:
+    - name: nettools
+      image: nicolaka/netshoot
+      command: ["sleep", "infinity"]
+      imagePullPolicy: IfNotPresent

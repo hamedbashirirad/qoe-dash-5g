@@ -1,0 +1,8 @@
+# Serves the DASH dataset (MPD manifest + segment folders) on port 8080.
+# Set DASH_VIDEO_DIR to the folder that contains bbb_30fps/, e.g.
+#   export DASH_VIDEO_DIR=$HOME/dash-server/video
+:8080 {
+	root * {$DASH_VIDEO_DIR:./data/video}
+	file_server
+	header Access-Control-Allow-Origin *
+}

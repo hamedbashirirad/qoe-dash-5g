@@ -1,0 +1,5 @@
+# Client + analysis tools
+requests>=2.31
+pandas>=2.0
+matplotlib>=3.7
+# Mininet is installed system-wide (apt install mininet), not via pip.
